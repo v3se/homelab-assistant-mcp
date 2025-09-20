@@ -1,0 +1,31 @@
+## DOES NOT WORK
+## NO IDEA WHY
+
+version: '3.8'
+
+services:
+  mcp-gateway:
+    image: docker/mcp-gateway
+    container_name: mcp-gateway
+    ports:
+      - "8811:8811"
+    env_file:
+      - .env  # Create .env file with your PORTAINER_URL and PORTAINER_TOKEN
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ~/.docker/mcp:/mcp
+    command:
+      - --transport
+      - sse
+      - --port
+      - "8811"
+      - "--catalog=/mcp/catalogs/docker-mcp.yaml"
+      - "--catalog=/mcp/catalogs/custom-catalog.yaml"
+      - "--registry=/mcp/registry.yaml"
+    restart: unless-stopped
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge

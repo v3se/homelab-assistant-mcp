@@ -1,0 +1,32 @@
+{
+  "tools": [
+    {
+      "name": "get_services",
+      "description": "Get all Docker services from Portainer with optional summarization",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "summarized": {
+            "type": "boolean",
+            "description": "Whether to return summarized service information",
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "name": "update_service",
+      "description": "Update (restart) a Docker service in Portainer by name",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "service_name": {
+            "type": "string",
+            "description": "Name or partial name of the service to update"
+          }
+        },
+        "required": ["service_name"]
+      }
+    }
+  ]
+}

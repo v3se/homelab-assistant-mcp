@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# MCP Gateway Startup Script
+# This runs the MCP gateway manually since docker-compose has issues with CLI configuration
+
+echo "Starting MCP Gateway with Portainer MCP Server..."
+
+# Set environment variables for the gateway to pass to containers
+# Copy this file to start-gateway.sh and update with your actual values
+export PORTAINER_URL="https://your-portainer-host.example.com/api/endpoints/1/docker"
+export PORTAINER_TOKEN="ptr_your_portainer_api_token_here"
+
+# Run the gateway with SSE transport on port 8811
+docker run -d \
+  --name mcp-gateway \
+  --restart unless-stopped \
+  -p 8811:8811 \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v ~/.docker/mcp:/mcp \
+  -e PORTAINER_URL \
+  -e PORTAINER_TOKEN \
+  docker/mcp-gateway \
+  --catalog=/mcp/catalogs/docker-mcp.yaml \
+  --catalog=/mcp/catalogs/custom-catalog.yaml \
+  --registry=/mcp/registry.yaml \
+  --transport=sse \
+  --port=8811
+
+echo "MCP Gateway started!"
+echo "- SSE endpoint: http://localhost:8811"
+echo "- Portainer MCP server should be available"
+echo ""
+echo "To check logs: docker logs -f mcp-gateway"
+echo "To stop: docker stop mcp-gateway && docker rm mcp-gateway"

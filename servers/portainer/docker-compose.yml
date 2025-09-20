@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  portainer-mcp:
+    build: .
+    container_name: portainer-mcp-server
+    environment:
+      # Use environment variables from .env file
+      - PORTAINER_URL=${PORTAINER_URL}
+      - PORTAINER_TOKEN=${PORTAINER_TOKEN}
+    volumes:
+      # Mount for logs if needed
+      - ./logs:/app/logs
+    restart: unless-stopped
+    # Use stdin/stdout for MCP communication
+    stdin_open: true
+    tty: true
+    # Network mode host if MCP server needs to communicate with other local services
+    # network_mode: host
+    
+    # Alternative: use specific networks
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge

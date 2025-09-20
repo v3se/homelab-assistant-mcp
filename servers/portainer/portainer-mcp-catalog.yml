@@ -1,0 +1,92 @@
+name: portainer-mcp-catalog
+displayName: Portainer MCP Catalog
+registry:
+  portainer-mcp:
+    description: "A Model Context Protocol (MCP) server that provides tools to interact with Portainer's API for managing Docker services. Enables AI assistants to list services and restart/update them remotely through Portainer's REST API."
+    title: "Portainer MCP Server"
+    type: "server"
+    dateAdded: "2025-09-20T00:00:00Z"
+    image: "portainer-portainer-mcp:latest"
+    
+    # Tools provided by this server
+    tools:
+      - name: "get_services"
+        description: "Get all Docker services from Portainer with optional summarized output"
+      - name: "update_service"
+        description: "Update (restart) a Docker service in Portainer by name"
+    
+    # Required secrets for Portainer API access
+    secrets:
+      - name: "portainer-mcp.url"
+        env: "PORTAINER_URL"
+        example: "https://portainer.example.com/api/endpoints/1/docker"
+      - name: "portainer-mcp.token"
+        env: "PORTAINER_TOKEN"
+        example: "ptr_your-api-token-here"
+    
+    # Environment variables
+    env:
+      - name: "PORTAINER_URL"
+        value: "{{portainer-mcp.url}}"
+      - name: "PORTAINER_TOKEN"
+        value: "{{portainer-mcp.token}}"
+    
+    # Command line arguments for the server
+    command:
+      - "python"
+      - "server.py"
+    
+    # Configuration schema for user input
+    config:
+      - name: "portainer-mcp"
+        description: "Portainer API connection configuration"
+        type: "object"
+        properties:
+          url:
+            type: "string"
+            description: "Portainer API URL including endpoint ID (e.g., https://portainer.example.com/api/endpoints/1/docker)"
+          token:
+            type: "string"
+            description: "Portainer API access token (starts with ptr_)"
+        required: ["url", "token"]
+    
+    # Metadata
+    metadata:
+      category: "devops"
+      tags: ["portainer", "docker", "containers", "devops", "deployment", "service-management", "api", "management"]
+      license: "MIT License"
+      owner: "custom"
+      pulls: 1
+      stars: 1
+      githubStars: 1
+    
+    # Documentation links (placeholder - update with actual URLs)
+    readme: ""
+    source: ""
+    upstream: ""
+    icon: "https://portainer.io/images/logos/portainer_logo_black.png"
+    
+    # Additional server configuration
+    prompts: 0
+    resources: {}
+    
+    # Deployment configuration
+    stdin_open: true
+    tty: true
+    restart: "unless-stopped"
+    
+    # Network configuration
+    networks:
+      - "traefik_default"
+    
+    # Volume mounts for logs
+    volumes:
+      - "./logs:/app/logs"
+    
+    # Docker labels for integration
+    labels:
+      - "x-secret:PORTAINER_URL=/run/secrets/portainer_url"
+      - "x-secret:PORTAINER_TOKEN=/run/secrets/portainer_token"
+      - "mcp.type=server"
+      - "mcp.transport=stdio"
+      - "mcp.framework=fastmcp"
